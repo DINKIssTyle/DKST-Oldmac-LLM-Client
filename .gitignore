@@ -1,0 +1,10 @@
+# Created by DINKIssTyle on 2026.
+# Copyright (C) 2026 DINKI'ssTyle. All rights reserved.
+
+build-host/
+build-68k/
+build-ppc/
+build-fat/
+__pycache__/
+*.pyc
+.DS_Store
