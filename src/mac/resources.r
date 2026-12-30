@@ -9,6 +9,7 @@
 #include "Dialogs.r"
 #include "Controls.r"
 #include "Processes.r"
+#include "icons.r"
 
 resource 'SIZE' (-1) {
     reserved,
@@ -39,7 +40,7 @@ resource 'MENU' (128, preload) {
     128, textMenuProc,
     0x7FFFFFFD, enabled, apple,
     {
-        "About DKST OldMac LLM...", noIcon, noKey, noMark, plain,
+        "About DKST LLM Chat for Macintosh...", noIcon, noKey, noMark, plain,
         "-", noIcon, noKey, noMark, plain
     }
 };
@@ -191,7 +192,7 @@ resource 'WIND' (128, preload) {
     visible,
     goAway,
     0x0,
-    "DKST OldMac LLM",
+    "DKST LLM Chat for Macintosh",
     centerMainScreen
 };
 
@@ -278,7 +279,7 @@ resource 'DITL' (130, preload) {
 
 /* About Alert */
 resource 'ALRT' (131, preload) {
-    { 100, 100, 230, 440 },
+    { 100, 100, 230, 470 },
     131,
     {
         OK, visible, silent,
@@ -291,13 +292,14 @@ resource 'ALRT' (131, preload) {
 
 resource 'DITL' (131, preload) {
     {
-        { 96, 256, 116, 324 }, Button { enabled, "OK" },
-        { 14, 20, 84, 324 }, StaticText {
+        { 96, 286, 116, 354 }, Button { enabled, "OK" },
+        { 14, 62, 84, 356 }, StaticText {
             disabled,
-            "DKST OldMac LLM Client (68k/PPC)\r"
+            "DKST LLM Chat for Macintosh (68k/PPC)\r"
             "OpenAI / oMLX / LM Studio / Anthropic\r"
             "Created by DINKIssTyle on 2026.\r"
             "Copyright (C) 2026 DINKI'ssTyle."
-        }
+        },
+        { 16, 16, 48, 48 }, Icon { disabled, 128 }
     }
 };

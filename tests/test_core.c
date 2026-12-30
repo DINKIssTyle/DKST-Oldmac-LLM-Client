@@ -438,6 +438,6 @@ int main(void) {
     test_image_send_and_receive();
     test_thinking_effort();
     test_sse_streaming();
-    printf("All DKST OldMac LLM core tests passed!\n");
+    printf("All DKST LLM Chat for Macintosh core tests passed!\n");
     return 0;
 }

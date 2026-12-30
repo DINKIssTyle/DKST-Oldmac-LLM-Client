@@ -29,7 +29,7 @@ static OSErr get_prefs_fsspec(FSSpec *spec) {
     if (err != noErr) {
         return err;
     }
-    return FSMakeFSSpec(vRefNum, dirID, "\pDKST OldMac LLM Prefs", spec);
+    return FSMakeFSSpec(vRefNum, dirID, "\pDKST LLM Chat Prefs", spec);
 }
 
 bool prefs_load(llm_config_t *cfg) {

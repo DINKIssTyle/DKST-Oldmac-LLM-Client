@@ -36,7 +36,7 @@ class BridgeHandler(http.server.BaseHTTPRequestHandler):
         if length > 0:
             body = self.rfile.read(length)
 
-        headers = {"User-Agent": "DKST-OldMac-LLM-Bridge/1.0"}
+        headers = {"User-Agent": "DKST-LLM-Chat-for-Macintosh-Bridge/1.0"}
         for key in FORWARD_REQ_HEADERS:
             val = self.headers.get(key)
             if val is not None:
@@ -83,7 +83,7 @@ class BridgeHandler(http.server.BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="HTTP -> HTTPS bridge for DKST OldMac LLM Client")
+    parser = argparse.ArgumentParser(description="HTTP -> HTTPS bridge for DKST LLM Chat for Macintosh")
     parser.add_argument("--host", default="0.0.0.0", help="Bind address (default: 0.0.0.0)")
     parser.add_argument("--port", type=int, default=8080, help="Listen port (default: 8080)")
     parser.add_argument("--target", required=True, help="Upstream base URL (e.g. https://api.openai.com)")
@@ -91,7 +91,7 @@ def main() -> None:
 
     BridgeHandler.target_base = args.target
     server = http.server.ThreadingHTTPServer((args.host, args.port), BridgeHandler)
-    print(f"DKST OldMac LLM Bridge listening on http://{args.host}:{args.port} -> {args.target}")
+    print(f"DKST LLM Chat for Macintosh Bridge listening on http://{args.host}:{args.port} -> {args.target}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

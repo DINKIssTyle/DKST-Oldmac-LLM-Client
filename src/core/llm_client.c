@@ -198,7 +198,7 @@ bool llm_build_models_request(const llm_config_t *cfg, jbuf_t *http_req) {
         jbuf_append_int(http_req, (long)port);
     }
     jbuf_append_str(http_req, "\r\n");
-    jbuf_append_str(http_req, "User-Agent: DKST-OldMac-LLM/1.0\r\n");
+    jbuf_append_str(http_req, "User-Agent: DKST-LLM-Chat-for-Macintosh/1.0\r\n");
     jbuf_append_str(http_req, "Accept: application/json\r\n");
     append_auth_headers(cfg, http_req);
     jbuf_append_str(http_req, "Connection: close\r\n\r\n");
@@ -523,7 +523,7 @@ bool llm_build_chat_request_ex(const llm_config_t *cfg,
         jbuf_append_int(http_req, (long)port);
     }
     jbuf_append_str(http_req, "\r\n");
-    jbuf_append_str(http_req, "User-Agent: DKST-OldMac-LLM/1.0\r\n");
+    jbuf_append_str(http_req, "User-Agent: DKST-LLM-Chat-for-Macintosh/1.0\r\n");
     jbuf_append_str(http_req, "Content-Type: application/json\r\n");
     jbuf_append_str(http_req, cfg->streaming
                     ? "Accept: text/event-stream, application/json\r\n"
@@ -577,7 +577,7 @@ bool llm_build_image_gen_request(const llm_config_t *cfg,
         jbuf_append_int(http_req, (long)port);
     }
     jbuf_append_str(http_req, "\r\n");
-    jbuf_append_str(http_req, "User-Agent: DKST-OldMac-LLM/1.0\r\n");
+    jbuf_append_str(http_req, "User-Agent: DKST-LLM-Chat-for-Macintosh/1.0\r\n");
     jbuf_append_str(http_req, "Content-Type: application/json\r\n");
     jbuf_append_str(http_req, cfg->streaming
                     ? "Accept: text/event-stream, application/json\r\n"

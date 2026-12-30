@@ -2,7 +2,7 @@
 # Copyright (C) 2026 DINKI'ssTyle. All rights reserved.
 
 cmake_minimum_required(VERSION 3.10)
-project(DKST_OldMac_LLM C)
+project(DKST_LLM_Chat_for_Macintosh C)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -47,16 +47,16 @@ else()
     )
 
     if(COMMAND add_application)
-        add_application(DKST_OldMac_LLM
+        add_application(DKST_LLM_Chat_for_Macintosh
             ${MAC_SOURCES}
             CREATOR "DKLM"
         )
-        target_include_directories(DKST_OldMac_LLM PRIVATE src)
-        target_compile_definitions(DKST_OldMac_LLM PRIVATE TYPE_BOOL=1)
-        target_compile_options(DKST_OldMac_LLM PRIVATE -include stdbool.h -Wall -Wextra -Wno-pointer-sign -ffunction-sections)
+        target_include_directories(DKST_LLM_Chat_for_Macintosh PRIVATE src)
+        target_compile_definitions(DKST_LLM_Chat_for_Macintosh PRIVATE TYPE_BOOL=1)
+        target_compile_options(DKST_LLM_Chat_for_Macintosh PRIVATE -include stdbool.h -Wall -Wextra -Wno-pointer-sign -ffunction-sections)
 
         if(CMAKE_SYSTEM_NAME STREQUAL "RetroPPC")
-            target_link_libraries(DKST_OldMac_LLM
+            target_link_libraries(DKST_LLM_Chat_for_Macintosh
                 OpenTransportAppPPC
                 OpenTptInetPPC
                 OpenTransportLib

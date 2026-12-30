@@ -1,6 +1,16 @@
-# DKST OldMac LLM Client (68k / PowerPC)
+# DKST LLM Chat for Macintosh (68k / PowerPC)
+
+<div align="center">
+  <img src="res/main.png" alt="main.png" width="800">
+  <br><br>
+</div>
 
 Classic Mac OS (**System 7.1 ~ Mac OS 9.2.2**, **68k & PowerPC Fat Binary**)에서 동작하는 OpenAI, oMLX, LM Studio, Anthropic 호환 한국어 지원 LLM 채팅 클라이언트입니다.
+
+
+<div align="center"><br>
+  <img src="res/video.webp" alt="main.png" width="800">
+<br><br></div>
 
 ## 주요 기능
 - **채팅 UI**: 스크롤 가능한 히스토리 창(선택/복사/`Cmd+A` 전체 선택 지원), `TSMTE` 기반 한글 직접(인라인) 입력창, `Send` 버튼 또는 `Return`/`Enter` 전송(`Shift+Return` 줄바꿈), `Clear` 버튼, `Image...` 첨부 버튼, **`Think: Auto/Off/Low/Med/High`** 씽킹 정도 드롭다운, `Settings...` 버튼.
