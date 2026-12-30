@@ -1,4 +1,4 @@
-# DKST LLM Chat for Macintosh (68k / PowerPC)
+# DKST LLM Chat (68k / PowerPC)
 
 <div align="center">
   <img src="res/main.png" alt="main.png" width="800">

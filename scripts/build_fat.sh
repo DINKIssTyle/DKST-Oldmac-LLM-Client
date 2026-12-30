@@ -70,9 +70,9 @@ make_hfs_dsk() {
     local size_kb="$3"
     if [[ -x "${HFORMAT_BIN}" && -x "${HMOUNT_BIN}" && -x "${HCOPY_BIN}" && -f "${bin_file}" ]]; then
         dd if=/dev/zero of="${dsk_file}" bs=1024 count="${size_kb}" status=none
-        "${HFORMAT_BIN}" -l "DKST LLM Chat for Macintosh" "${dsk_file}" >/dev/null
+        "${HFORMAT_BIN}" -l "DKST LLM Chat" "${dsk_file}" >/dev/null
         "${HMOUNT_BIN}" "${dsk_file}" >/dev/null
-        "${HCOPY_BIN}" -m "${bin_file}" ":DKST LLM Chat for Macintosh"
+        "${HCOPY_BIN}" -m "${bin_file}" ":DKST LLM Chat"
         "${HUMOUNT_BIN}" >/dev/null 2>&1 || true
     fi
 }
@@ -81,26 +81,26 @@ if [[ -x "${REZ_BIN}" ]]; then
     # Combine 68k CODE resources + PPC cfrg resource + PPC PEF data fork into a true Fat Binary
     "${REZ_BIN}" \
         -I "${RETRO68_ROOT}/universal/RIncludes" \
-        --data "${ROOT_DIR}/build-ppc/DKST_LLM_Chat_for_Macintosh.pef" \
-        --copy "${ROOT_DIR}/build-68k/DKST_LLM_Chat_for_Macintosh.bin" \
-        --copy "${ROOT_DIR}/build-ppc/DKST_LLM_Chat_for_Macintosh.bin" \
-        -o "${ROOT_DIR}/build-fat/DKST_LLM_Chat_for_Macintosh_Fat.bin" \
+        --data "${ROOT_DIR}/build-ppc/DKST_LLM_Chat.pef" \
+        --copy "${ROOT_DIR}/build-68k/DKST_LLM_Chat.bin" \
+        --copy "${ROOT_DIR}/build-ppc/DKST_LLM_Chat.bin" \
+        -o "${ROOT_DIR}/build-fat/DKST_LLM_Chat_Fat.bin" \
         -t APPL -c DKLM
 
-    set_macbinary_bundle_flag "${ROOT_DIR}/build-fat/DKST_LLM_Chat_for_Macintosh_Fat.bin"
-    make_hfs_dsk "${ROOT_DIR}/build-fat/DKST_LLM_Chat_for_Macintosh_Fat.bin" \
-                 "${ROOT_DIR}/build-fat/DKST_LLM_Chat_for_Macintosh_Fat.dsk" 1440
+    set_macbinary_bundle_flag "${ROOT_DIR}/build-fat/DKST_LLM_Chat_Fat.bin"
+    make_hfs_dsk "${ROOT_DIR}/build-fat/DKST_LLM_Chat_Fat.bin" \
+                 "${ROOT_DIR}/build-fat/DKST_LLM_Chat_Fat.dsk" 1440
 fi
 
-cp -f "${ROOT_DIR}/build-68k/DKST_LLM_Chat_for_Macintosh.bin" "${ROOT_DIR}/build-fat/DKST_LLM_Chat_for_Macintosh_68k.bin" 2>/dev/null || true
-set_macbinary_bundle_flag "${ROOT_DIR}/build-fat/DKST_LLM_Chat_for_Macintosh_68k.bin"
-make_hfs_dsk "${ROOT_DIR}/build-fat/DKST_LLM_Chat_for_Macintosh_68k.bin" \
-             "${ROOT_DIR}/build-fat/DKST_LLM_Chat_for_Macintosh_68k.dsk" 800
+cp -f "${ROOT_DIR}/build-68k/DKST_LLM_Chat.bin" "${ROOT_DIR}/build-fat/DKST_LLM_Chat_68k.bin" 2>/dev/null || true
+set_macbinary_bundle_flag "${ROOT_DIR}/build-fat/DKST_LLM_Chat_68k.bin"
+make_hfs_dsk "${ROOT_DIR}/build-fat/DKST_LLM_Chat_68k.bin" \
+             "${ROOT_DIR}/build-fat/DKST_LLM_Chat_68k.dsk" 800
 
-cp -f "${ROOT_DIR}/build-ppc/DKST_LLM_Chat_for_Macintosh.bin" "${ROOT_DIR}/build-fat/DKST_LLM_Chat_for_Macintosh_PPC.bin" 2>/dev/null || true
-set_macbinary_bundle_flag "${ROOT_DIR}/build-fat/DKST_LLM_Chat_for_Macintosh_PPC.bin"
-make_hfs_dsk "${ROOT_DIR}/build-fat/DKST_LLM_Chat_for_Macintosh_PPC.bin" \
-             "${ROOT_DIR}/build-fat/DKST_LLM_Chat_for_Macintosh_PPC.dsk" 800
+cp -f "${ROOT_DIR}/build-ppc/DKST_LLM_Chat.bin" "${ROOT_DIR}/build-fat/DKST_LLM_Chat_PPC.bin" 2>/dev/null || true
+set_macbinary_bundle_flag "${ROOT_DIR}/build-fat/DKST_LLM_Chat_PPC.bin"
+make_hfs_dsk "${ROOT_DIR}/build-fat/DKST_LLM_Chat_PPC.bin" \
+             "${ROOT_DIR}/build-fat/DKST_LLM_Chat_PPC.dsk" 800
 
 echo "==> Build complete. Artifacts in ${ROOT_DIR}/build-fat/"
 ls -lh "${ROOT_DIR}/build-fat/"

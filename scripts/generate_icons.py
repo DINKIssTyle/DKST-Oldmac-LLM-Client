@@ -121,6 +121,43 @@ def build_1bit_mask(pixels: List[RGBA], size: int, threshold: int = 96) -> List[
     return [1 if a >= threshold else 0 for (_, _, _, a) in pixels]
 
 
+def build_1bit_bw_from_bw_source(pixels: List[RGBA], mask: List[int], size: int) -> List[int]:
+    """
+    Convert a dedicated high-res B&W pixel-art icon (with halftone shading) cleanly
+    to 1-bit Classic Mac OS icon (1=black, 0=white):
+    - Crisp 1px black silhouette border
+    - Solid dark regions (luma < 95) -> black (1)
+    - Solid bright regions (luma > 185) -> white (0)
+    - Averaged halftone regions (95..185) -> crisp 1px 50% checkerboard ((x + y) & 1)
+    """
+    bits = [0] * (size * size)
+    for y in range(size):
+        for x in range(size):
+            idx = y * size + x
+            if not mask[idx]:
+                bits[idx] = 0
+                continue
+
+            is_edge = (
+                x == 0 or x == size - 1 or y == 0 or y == size - 1
+                or not mask[idx - 1] or not mask[idx + 1]
+                or not mask[idx - size] or not mask[idx + size]
+            )
+            if is_edge:
+                bits[idx] = 1
+                continue
+
+            r, g, b, _ = pixels[idx]
+            luma = (299 * r + 587 * g + 114 * b) // 1000
+            if luma < 105:
+                bits[idx] = 1
+            elif luma > 168:
+                bits[idx] = 0
+            else:
+                bits[idx] = (x + y) & 1
+    return bits
+
+
 def build_1bit_bw(pixels: List[RGBA], mask: List[int], size: int) -> List[int]:
     """
     Create a crisp Classic Mac OS 1-bit B&W icon (1=black, 0=white):
@@ -191,6 +228,20 @@ def quantize_indexed(pixels: List[RGBA], mask: List[int], size: int,
             # Preserve glowing cyan robot eyes/nose on 4-bit 16-color displays (without catching slate-blue bg)
             if boost_cyan_idx >= 0 and (b - r >= 48) and (g - r >= 24) and (b >= 145):
                 indices[idx] = boost_cyan_idx
+                continue
+            # Keep neutral/near-gray pixels strictly grayscale in 4-bit CLUT (avoid brown tint on dark grays)
+            if boost_cyan_idx >= 0 and (max(r, g, b) - min(r, g, b) <= 12):
+                luma = (299 * r + 587 * g + 114 * b) // 1000
+                if luma >= 224:
+                    indices[idx] = 0   # White
+                elif luma >= 160:
+                    indices[idx] = 12  # Light Gray
+                elif luma >= 96:
+                    indices[idx] = 13  # Medium Gray
+                elif luma >= 34:
+                    indices[idx] = 14  # Dark Gray
+                else:
+                    indices[idx] = 15  # Black
                 continue
             pi = nearest_palette_index((r, g, b), palette)
             indices[idx] = pi
@@ -364,8 +415,9 @@ def render_preview_sheet(out_png: str,
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate Classic Mac OS icon resources (.r)")
-    parser.add_argument("source_png", help="Source PNG image (e.g. 1024x1024 with alpha)")
+    parser.add_argument("source_png", help="Source full-color PNG image (e.g. 1024x1024 with alpha)")
     parser.add_argument("output_r", help="Output Rez file path (e.g. src/mac/icons.r)")
+    parser.add_argument("--bw", help="Optional dedicated B&W source PNG for 1-bit ICN#/ics#/ICON")
     parser.add_argument("--preview", help="Optional output path for 4x zoomed preview PNG")
     args = parser.parse_args()
 
@@ -375,8 +427,14 @@ def main() -> None:
     mask32 = build_1bit_mask(px32, 32)
     mask16 = build_1bit_mask(px16, 16)
 
-    bw32 = build_1bit_bw(px32, mask32, 32)
-    bw16 = build_1bit_bw(px16, mask16, 16)
+    if args.bw:
+        bw_px32 = load_rgba_scaled(args.bw, 32)
+        bw_px16 = load_rgba_scaled(args.bw, 16)
+        bw32 = build_1bit_bw_from_bw_source(bw_px32, mask32, 32)
+        bw16 = build_1bit_bw_from_bw_source(bw_px16, mask16, 16)
+    else:
+        bw32 = build_1bit_bw(px32, mask32, 32)
+        bw16 = build_1bit_bw(px16, mask16, 16)
 
     i4_32 = quantize_indexed(px32, mask32, 32, MAC_CLUT_4, dither=False, boost_cyan_idx=7)
     i4_16 = quantize_indexed(px16, mask16, 16, MAC_CLUT_4, dither=False, boost_cyan_idx=7)
@@ -394,7 +452,7 @@ def main() -> None:
     icns_data = build_icns(icn_hash_32, ics_hash_16, icl4_32, ics4_16, icl8_32, ics8_16, px32, px16)
 
     # Signature resource 'DKLM' (0): Pascal string
-    sig_str = b"DKST LLM Chat for Macintosh 1.0"
+    sig_str = b"DKST LLM Chat 1.0"
     sig_bytes = bytes([len(sig_str)]) + sig_str
 
     # FREF (128): 'APPL', local icon ID 0, empty filename ""

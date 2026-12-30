@@ -241,6 +241,7 @@ static void populate_font_menu(DialogPtr dlg, const char *selected_font, int sel
         }
         AppendMenu(mh, "\p(Default)");
         AppendResMenu(mh, 'FONT');
+        CalcMenuSize(mh);
 
         short total = CountMItems(mh);
         short sel_idx = 1;

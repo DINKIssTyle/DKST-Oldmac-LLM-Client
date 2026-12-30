@@ -22,6 +22,7 @@
 #include <TSMTE.h>
 #include <Dialogs.h>
 #include <Fonts.h>
+#include <TextUtils.h>
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -157,6 +158,9 @@ static void draw_status_bar(ui_chat_t *ui) {
     GetPort(&save_port);
     SetPort(ui->win);
 
+    short saved_font = ui->win->txFont;
+    short saved_size = ui->win->txSize;
+
     EraseRect(&ui->status_rect);
     MoveTo(0, ui->status_rect.bottom - 1);
     LineTo(ui->status_rect.right, ui->status_rect.bottom - 1);
@@ -165,8 +169,9 @@ static void draw_status_bar(ui_chat_t *ui) {
     TextSize(9);
     MoveTo(kMargin, 14);
     DrawText(ui->status_text, 0, (short)strlen(ui->status_text));
-    TextSize(12);
 
+    TextFont(saved_font);
+    TextSize(saved_size);
     SetPort(save_port);
 }
 
@@ -204,6 +209,20 @@ static void init_tsm_for_input(ui_chat_t *ui) {
     }
 }
 
+static void apply_input_te_style(ui_chat_t *ui) {
+    if (!ui || !ui->input_te) return;
+    TextStyle st;
+    memset(&st, 0, sizeof(st));
+    st.tsFont = ui->chat_font;
+    st.tsSize = ui->chat_size;
+    st.tsFace = normal;
+    long old_s = (*ui->input_te)->selStart;
+    long old_e = (*ui->input_te)->selEnd;
+    TESetSelect(0, (*ui->input_te)->teLength, ui->input_te);
+    TESetStyle(doFont | doSize | doFace, &st, true, ui->input_te);
+    TESetSelect(old_s, old_e, ui->input_te);
+}
+
 static void apply_chat_font(ui_chat_t *ui, const llm_config_t *cfg) {
     if (!ui || !ui->win || !cfg) return;
     short fnum = applFont;
@@ -217,15 +236,29 @@ static void apply_chat_font(ui_chat_t *ui, const llm_config_t *cfg) {
         GetFNum(pname, &resolved);
         if (resolved != 0) {
             fnum = resolved;
+        } else {
+            /*
+             * GetFNum returns 0 both for "not found" and for systemFont (ID 0,
+             * e.g. Chicago or Seoul on Korean System 7.0). Verify via GetFontName.
+             */
+            Str255 sys_name;
+            GetFontName(0, sys_name);
+            if (sys_name[0] > 0 && EqualString(pname, sys_name, false, true)) {
+                fnum = 0;
+            }
         }
     }
     short fsize = (cfg->font_size >= 9 && cfg->font_size <= 24) ? (short)cfg->font_size : 12;
+
+    ui->chat_font = fnum;
+    ui->chat_size = fsize;
 
     GrafPtr save_port;
     GetPort(&save_port);
     SetPort(ui->win);
     TextFont(fnum);
     TextSize(fsize);
+    TextFace(normal);
 
     FontInfo fi;
     GetFontInfo(&fi);
@@ -235,22 +268,14 @@ static void apply_chat_font(ui_chat_t *ui, const llm_config_t *cfg) {
     if (ui->history_te) {
         (*ui->history_te)->txFont = fnum;
         (*ui->history_te)->txSize = fsize;
+        (*ui->history_te)->txFace = normal;
         (*ui->history_te)->lineHeight = line_h;
         (*ui->history_te)->fontAscent = fi.ascent;
         TECalText(ui->history_te);
         sync_scrollbar(ui);
     }
     if (ui->input_te) {
-        TextStyle st;
-        memset(&st, 0, sizeof(st));
-        st.tsFont = fnum;
-        st.tsSize = fsize;
-        st.tsFace = normal;
-        long old_s = (*ui->input_te)->selStart;
-        long old_e = (*ui->input_te)->selEnd;
-        TESetSelect(0, (*ui->input_te)->teLength, ui->input_te);
-        TESetStyle(doFont | doSize | doFace, &st, true, ui->input_te);
-        TESetSelect(old_s, old_e, ui->input_te);
+        apply_input_te_style(ui);
         (*ui->input_te)->destRect = (*ui->input_te)->viewRect;
         TECalText(ui->input_te);
     }
@@ -635,6 +660,10 @@ void ui_chat_update(ui_chat_t *ui) {
     FrameRect(&ui->history_frame);
     FrameRect(&ui->input_frame);
 
+    TextFont(ui->chat_font);
+    TextSize(ui->chat_size);
+    TextFace(normal);
+
     if (ui->history_te) {
         TEUpdate(&ui->history_frame, ui->history_te);
     }
@@ -857,12 +886,15 @@ static void send_current_input(ui_chat_t *ui, llm_config_t *cfg, llm_session_t *
     mackorean_to_utf8(mk_in, (size_t)in_len, u8_in, u8_cap);
     free(mk_in);
 
-    /* Clear input field */
+    /* Clear input field and preserve selected font style on empty TEStyleNew */
     GrafPtr save_port;
     GetPort(&save_port);
     SetPort(ui->win);
+    TextFont(ui->chat_font);
+    TextSize(ui->chat_size);
     TESetSelect(0, (*ui->input_te)->teLength, ui->input_te);
     TEDelete(ui->input_te);
+    apply_input_te_style(ui);
     SetPort(save_port);
 
     if (ui->has_attached_img) {

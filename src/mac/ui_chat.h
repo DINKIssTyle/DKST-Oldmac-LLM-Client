@@ -38,6 +38,8 @@ typedef struct {
     void         *drag_track_upp;
     void         *drag_recv_upp;
     const llm_config_t *cfg_ref;
+    short         chat_font;
+    short         chat_size;
     bool          history_focused;
     bool          busy;
 } ui_chat_t;
